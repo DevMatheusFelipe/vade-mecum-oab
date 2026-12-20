@@ -73,7 +73,8 @@ async function carregar(){
   auth = A.getAuth(app); auth.languageCode = "pt-BR";
   fs = F.initializeFirestore(app, { ignoreUndefinedProperties: true });
 }
-const voltar = () => ({ url: location.origin + location.pathname });
+/* o link do e-mail leva direto à página própria (acao.html), com a identidade da LADPOG */
+const voltar = () => ({ url: new URL("acao.html", location.href).href, handleCodeInApp: true });
 
 function telaLogin(modo, aviso){
   const cad = modo === "cad";

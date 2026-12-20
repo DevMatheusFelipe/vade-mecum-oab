@@ -55,11 +55,6 @@ const tela = (tipo, titulo, html) => {
   const ic = { ok: "✓", err: "!", wait: '<div class="spin"></div>' }[tipo];
   $("#c").innerHTML = `<div class="ico ${tipo}">${ic}</div><h1>${titulo}</h1>${html}`;
 };
-const destino = () => {
-  const c = new URLSearchParams(location.search).get("continueUrl");
-  try { const u = new URL(c); if (u.origin === location.origin) return u.href; } catch (_) {}
-  return HOME;
-};
 const ERRO = {
   "auth/expired-action-code": "Este link expirou. Peça um novo na plataforma.",
   "auth/invalid-action-code": "Este link já foi usado ou não é válido. Se você já confirmou, é só entrar na plataforma.",
@@ -79,11 +74,12 @@ try {
   const auth = A.getAuth(appM.initializeApp(CFG)); auth.languageCode = "pt-BR";
 
   if (!mode || !code) {
-    tela("err", "Link incompleto", `<p>Abra o link exatamente como chegou no seu e-mail.</p><a class="btn" href="${HOME}">Ir para a plataforma</a>`);
+    tela("ok", "Tudo certo", `<p>Se você acabou de confirmar seu e-mail ou criar uma nova senha, é só voltar à plataforma e entrar.</p><a class="btn" href="${HOME}">Ir para a plataforma</a>`);
   } else if (mode === "verifyEmail") {
     tela("wait", "Confirmando seu e-mail", "<p>Só um instante…</p>");
     await A.applyActionCode(auth, code);
-    tela("ok", "E-mail confirmado!", `<p>Sua conta no <b>Vade Mecum OAB</b> está pronta. Bons estudos e boa prova!</p><p class="mute">Se a plataforma estiver aberta em outra aba, ela libera o acesso sozinha em alguns segundos.</p><a class="btn" href="${esc(destino())}">Começar a estudar</a>`);
+    tela("ok", "E-mail confirmado!", `<p>Sua conta no <b>Vade Mecum OAB</b> está pronta. Bons estudos e boa prova!</p><p class="mute">Levando você para a plataforma em instantes…</p><a class="btn" href="${esc(HOME)}">Começar a estudar</a>`);
+    setTimeout(() => { location.href = HOME; }, 6000);
   } else if (mode === "resetPassword") {
     const email = await A.verifyPasswordResetCode(auth, code);
     tela("wait", "Criar nova senha", `<p>Conta: <b>${esc(email)}</b></p>
@@ -99,7 +95,7 @@ try {
       b.disabled = true;
       try {
         await A.confirmPasswordReset(auth, code, p1);
-        tela("ok", "Senha alterada!", `<p>Pronto. Agora é só entrar com o seu e-mail e a nova senha.</p><a class="btn" href="${esc(destino())}">Entrar na plataforma</a>`);
+        tela("ok", "Senha alterada!", `<p>Pronto. Agora é só entrar com o seu e-mail e a nova senha.</p><a class="btn" href="${esc(HOME)}">Entrar na plataforma</a>`);
       } catch (e) { b.disabled = false; m.textContent = ERRO[e && e.code] || "Não foi possível salvar. Tente de novo."; }
     };
   } else if (mode === "recoverEmail") {
