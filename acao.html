@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vade Mecum OAB · LADPOG</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#990000">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--red:#990000;--red2:#EA2700;--ink:#121317;--mute:#61636b;--line:#e6e3dd}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--red);
+       background-image:radial-gradient(circle at 15% 10%,rgba(255,255,255,.08),transparent 40%),radial-gradient(circle at 90% 95%,rgba(234,39,0,.35),transparent 45%);
+       font-family:Raleway,system-ui,sans-serif;color:var(--ink)}
+  .box{background:#fff;width:min(460px,100%);border-radius:12px;padding:32px 28px 26px;box-shadow:0 24px 70px rgba(0,0,0,.35);border-top:6px solid var(--red2);text-align:center}
+  .logo{display:block;width:100%;max-width:320px;margin:0 auto 20px}
+  .ico{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:4px auto 14px;font-size:30px;font-weight:700}
+  .ico.ok{background:#e9f5ee;color:#1f7a4c}.ico.err{background:#fdecea;color:#b42318}.ico.wait{background:#fbeceb;color:var(--red)}
+  h1{font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;color:var(--red);font-size:26px;margin:0 0 8px}
+  p{font-size:15px;line-height:1.55;color:#33353b;margin:0 0 12px}
+  .mute{color:var(--mute);font-size:13px}
+  .btn{display:inline-block;width:100%;margin-top:14px;padding:13px 16px;border:0;border-radius:7px;background:var(--red);color:#fff;font:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;text-align:center}
+  .btn:hover{background:#7d0000}.btn:disabled{opacity:.6;cursor:wait}
+  form{text-align:left;margin-top:8px}
+  label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+  input{width:100%;padding:11px 12px;border:1px solid #d8d4cc;border-radius:7px;font:inherit;font-size:15px}
+  input:focus{outline:2px solid var(--red);border-color:var(--red)}
+  .msg{min-height:18px;font-size:13px;color:#b42318;margin-top:10px}
+  .foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);line-height:1.5}
+  .spin{width:28px;height:28px;border:3px solid #f0d6d6;border-top-color:var(--red);border-radius:50%;animation:g .8s linear infinite}
+  @keyframes g{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<main class="box" id="box" aria-live="polite">
+  <img class="logo" src="ladpog-light.png" alt="LADPOG — Liga Acadêmica de Direito Privado Orlando Gomes">
+  <div id="c"><div class="ico wait"><div class="spin"></div></div><h1>Vade Mecum OAB</h1><p>Um instante…</p></div>
+  <div class="foot">Vade Mecum OAB · Projeto de extensão da Liga Acadêmica de Direito Privado Orlando Gomes (LADPOG) · UNITINS, Câmpus Dianópolis</div>
+</main>
+<script type="module">
+const FB_VER = "13.5.1";
+const CFG = {
+  apiKey: "AIzaSyA6tGuvS4iXPip-so4_efrxS7TPMSJPqqQ",
+  authDomain: "vade-mecum-oab.firebaseapp.com",
+  projectId: "vade-mecum-oab",
+  appId: "1:574614240090:web:7c0dc7dcb428e2da3f1163"
+};
+const HOME = new URL("./", location.href).href;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const tela = (tipo, titulo, html) => {
+  const ic = { ok: "✓", err: "!", wait: '<div class="spin"></div>' }[tipo];
+  $("#c").innerHTML = `<div class="ico ${tipo}">${ic}</div><h1>${titulo}</h1>${html}`;
+};
+const destino = () => {
+  const c = new URLSearchParams(location.search).get("continueUrl");
+  try { const u = new URL(c); if (u.origin === location.origin) return u.href; } catch (_) {}
+  return HOME;
+};
+const ERRO = {
+  "auth/expired-action-code": "Este link expirou. Peça um novo na plataforma.",
+  "auth/invalid-action-code": "Este link já foi usado ou não é válido. Se você já confirmou, é só entrar na plataforma.",
+  "auth/user-disabled": "Esta conta está desativada.",
+  "auth/user-not-found": "Não encontramos esta conta.",
+  "auth/weak-password": "A senha precisa ter pelo menos 6 caracteres."
+};
+const falha = e => tela("err", "Não foi possível concluir", `<p>${esc(ERRO[e && e.code] || "Algo deu errado. Tente de novo ou peça um novo link na plataforma.")}</p><a class="btn" href="${HOME}">Ir para a plataforma</a>`);
+
+const q = new URLSearchParams(location.search);
+const mode = q.get("mode"), code = q.get("oobCode");
+let A;
+try {
+  const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+  const [appM, authM] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js")]);
+  A = authM;
+  const auth = A.getAuth(appM.initializeApp(CFG)); auth.languageCode = "pt-BR";
+
+  if (!mode || !code) {
+    tela("err", "Link incompleto", `<p>Abra o link exatamente como chegou no seu e-mail.</p><a class="btn" href="${HOME}">Ir para a plataforma</a>`);
+  } else if (mode === "verifyEmail") {
+    tela("wait", "Confirmando seu e-mail", "<p>Só um instante…</p>");
+    await A.applyActionCode(auth, code);
+    tela("ok", "E-mail confirmado!", `<p>Sua conta no <b>Vade Mecum OAB</b> está pronta. Bons estudos e boa prova!</p><p class="mute">Se a plataforma estiver aberta em outra aba, ela libera o acesso sozinha em alguns segundos.</p><a class="btn" href="${esc(destino())}">Começar a estudar</a>`);
+  } else if (mode === "resetPassword") {
+    const email = await A.verifyPasswordResetCode(auth, code);
+    tela("wait", "Criar nova senha", `<p>Conta: <b>${esc(email)}</b></p>
+      <form id="f" novalidate><label for="p1">Nova senha</label><input id="p1" type="password" minlength="6" autocomplete="new-password" required>
+      <label for="p2">Repita a nova senha</label><input id="p2" type="password" minlength="6" autocomplete="new-password" required>
+      <button class="btn" type="submit">Salvar nova senha</button><div class="msg" id="m" role="alert"></div></form>`);
+    document.querySelector(".ico").innerHTML = "🔑";
+    $("#f").onsubmit = async ev => {
+      ev.preventDefault();
+      const p1 = $("#p1").value, p2 = $("#p2").value, m = $("#m"), b = $("#f .btn");
+      if (p1.length < 6) { m.textContent = "A senha precisa ter pelo menos 6 caracteres."; return; }
+      if (p1 !== p2) { m.textContent = "As senhas não são iguais."; return; }
+      b.disabled = true;
+      try {
+        await A.confirmPasswordReset(auth, code, p1);
+        tela("ok", "Senha alterada!", `<p>Pronto. Agora é só entrar com o seu e-mail e a nova senha.</p><a class="btn" href="${esc(destino())}">Entrar na plataforma</a>`);
+      } catch (e) { b.disabled = false; m.textContent = ERRO[e && e.code] || "Não foi possível salvar. Tente de novo."; }
+    };
+  } else if (mode === "recoverEmail") {
+    const info = await A.checkActionCode(auth, code);
+    await A.applyActionCode(auth, code);
+    tela("ok", "E-mail restaurado", `<p>O e-mail da sua conta voltou a ser <b>${esc(info.data.email)}</b>. Por segurança, crie uma nova senha.</p><button class="btn" id="rp">Enviar link para nova senha</button>`);
+    $("#rp").onclick = async () => { try { await A.sendPasswordResetEmail(auth, info.data.email); $("#rp").replaceWith(Object.assign(document.createElement("p"), { className: "mute", textContent: "Enviamos o link para o seu e-mail." })); } catch (e) { falha(e); } };
+  } else {
+    tela("err", "Link não reconhecido", `<p>Este link não corresponde a nenhuma ação da plataforma.</p><a class="btn" href="${HOME}">Ir para a plataforma</a>`);
+  }
+} catch (e) { falha(e); }
+</script>
+</body>
+</html>
