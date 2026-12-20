@@ -18,6 +18,6 @@ Produto acadêmico do projeto de extensão da **Liga Acadêmica de Direito Priva
 
 ## Como usar
 
-Abra o `index.html` em um navegador. Não há etapa de build.
+Acesse **https://devmatheusfelipe.github.io/vade-mecum-oab/** ou abra o `index.html` em um navegador. Não há etapa de build.
 
 A versão online fica em https://claude.ai/artifact/WGtQ34L6DgqapkoYztmFp6. Alguns recursos, como os que guardam dados entre visitas, dependem do ambiente dessa versão e podem não funcionar quando o arquivo é aberto localmente ou em outra hospedagem.
