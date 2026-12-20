@@ -40,12 +40,12 @@ const css = `
 #acc h1{font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;font-size:26px;margin:0 0 4px;text-align:center;color:#990000}
 #acc .sub{text-align:center;color:#61636b;font-size:14px;margin:0 0 18px}
 #acc .tabs{display:flex;gap:6px;margin-bottom:16px}
-#acc .tabs button{flex:1;padding:9px;border:1px solid #e6e3dd;background:#f7f6f3;border-radius:6px;font:inherit;font-weight:600;cursor:pointer;color:#61636b}
+#acc .tabs button{flex:1;text-align:center;justify-content:center;padding:9px;border:1px solid #e6e3dd;background:#f7f6f3;border-radius:6px;font:inherit;font-weight:600;cursor:pointer;color:#61636b}
 #acc .tabs button.on{background:#990000;border-color:#990000;color:#fff}
 #acc label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
 #acc input{width:100%;padding:11px 12px;border:1px solid #d8d4cc;border-radius:6px;font:inherit;font-size:15px;background:#fff;color:#121317}
 #acc input:focus{outline:2px solid #990000;outline-offset:0;border-color:#990000}
-#acc .go{width:100%;margin-top:16px;padding:12px;border:0;border-radius:6px;background:#990000;color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+#acc .go{width:100%;text-align:center;justify-content:center;margin-top:16px;padding:12px;border:0;border-radius:6px;background:#990000;color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 #acc .go:disabled{opacity:.6;cursor:wait}
 #acc .lnk{background:none;border:0;color:#990000;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0;margin-top:12px}
 #acc .err{color:#b42318;font-size:13px;min-height:18px;margin-top:10px}

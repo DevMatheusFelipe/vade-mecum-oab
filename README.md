@@ -35,11 +35,13 @@ A versão online também está em https://claude.ai/artifact/WGtQ34L6DgqapkoYztm
 | `ladpog-*.png` | Logotipos da LADPOG |
 | `og-image.png`, `favicon.png`, `apple-touch-icon.png`, `icon-512.png` | Imagem de compartilhamento e ícones |
 | `manifest.webmanifest` | Instalação como aplicativo no celular |
+| `conta.js` | Login, verificação de e-mail e conexão com o banco de dados |
+| `firestore.rules` | Regras de segurança do banco |
 | `404.html` | Página de erro com a identidade da LADPOG |
 
 ## Privacidade e estatísticas
 
-O progresso de cada estudante fica salvo só no navegador dele. No endereço público do GitHub Pages, o site conta visitas de forma anônima com o [GoatCounter](https://www.goatcounter.com), sem cookies e sem identificar quem acessa: são registradas apenas as páginas vistas, o país, o navegador e o tipo de aparelho.
+Cada estudante cria uma conta com e-mail e senha e confirma o e-mail no primeiro acesso. O progresso fica salvo na conta (Firebase Authentication e Cloud Firestore, em São Paulo), e a pessoa continua de onde parou em qualquer aparelho. As regras de segurança do banco estão em `firestore.rules`: cada pessoa só lê e grava o próprio progresso, e o ranking mostra apenas o apelido e os números de desempenho. No endereço público do GitHub Pages, o site conta visitas de forma anônima com o [GoatCounter](https://www.goatcounter.com), sem cookies e sem identificar quem acessa: são registradas apenas as páginas vistas, o país, o navegador e o tipo de aparelho.
 
 ---
 
