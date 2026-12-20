@@ -59,10 +59,9 @@ const st = document.createElement("style"); st.textContent = css; document.head.
 let box = null;
 function shell(inner){
   if (!box){ box = document.createElement("div"); box.id = "acc"; box.setAttribute("role","dialog"); box.setAttribute("aria-modal","true"); document.body.appendChild(box); }
-  box.hidden = false;
   box.innerHTML = `<div class="box"><img src="ladpog-light.png" alt="LADPOG — Liga Acadêmica de Direito Privado Orlando Gomes"><h1>Vade Mecum OAB</h1>${inner}</div>`;
 }
-function fechar(){ if (box) box.hidden = true; }
+function fechar(){ if (box){ box.remove(); box = null; } }
 
 /* ---------- Firebase ---------- */
 let A, F, auth, fs;
@@ -140,10 +139,12 @@ function telaVerificar(u){
 
 /* ---------- adaptador com a mesma interface do banco usado na versão no Claude ---------- */
 function adaptador(){
-  const snap = s => ({ exists: s.exists(), data: () => s.data() });
-  const lista = s => ({ docs: s.docs.map(x => ({ id: x.id, data: () => x.data() })) });
+  const emJson = p => /^(data|uso)\//.test(p);
+  const dec = v => (v && typeof v.json === "string") ? JSON.parse(v.json) : v;
+  const snap = s => ({ exists: s.exists(), data: () => dec(s.data()) });
+  const lista = s => ({ docs: s.docs.map(x => ({ id: x.id, data: () => dec(x.data()) })) });
   return {
-    doc: p => { const r = F.doc(fs, p); return { get: async () => snap(await F.getDoc(r)), set: v => F.setDoc(r, v), delete: () => F.deleteDoc(r) }; },
+    doc: p => { const r = F.doc(fs, p); return { get: async () => snap(await F.getDoc(r)), set: v => F.setDoc(r, emJson(p) ? { json: JSON.stringify(v), u: Date.now() } : v), delete: () => F.deleteDoc(r) }; },
     collection: n => { const c = F.collection(fs, n); return { get: async () => lista(await F.getDocs(c)), onSnapshot: (cb, er) => F.onSnapshot(c, s => cb(lista(s)), er) }; }
   };
 }
@@ -152,6 +153,8 @@ let resolver = null, iniciado = false;
 async function pronto(u){
   if (iniciado) return; iniciado = true;
   CONTA.user = u;
+  /* garante que o token já traga o e-mail confirmado (exigido pelas regras do banco) */
+  try { await u.getIdToken(true); } catch(_){}
   const pref = F.doc(fs, "perfis/" + u.uid);
   try {
     const p = await F.getDoc(pref);
