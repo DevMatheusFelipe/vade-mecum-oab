@@ -1,0 +1,42 @@
+rules_version = '2';
+// Regras do banco do Vade Mecum OAB (Cloud Firestore).
+// Só contas com e-mail confirmado acessam; cada pessoa lê e grava apenas o próprio progresso.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function ok() { return request.auth != null && request.auth.token.email_verified == true; }
+    function eu(uid) { return ok() && request.auth.uid == uid; }
+    function coordenacao() { return ok() && request.auth.token.email in ['matheusfelipe@unitins.br']; }
+
+    // progresso individual (privado)
+    match /data/users/{uid}/estado {
+      allow read, write: if eu(uid);
+    }
+    // resumo para o ranking: todos os usuários confirmados leem; cada um grava só o seu
+    match /turma/{uid} {
+      allow read: if ok();
+      allow create, update: if eu(uid)
+        && request.resource.data.keys().hasOnly(['r', 'a', 'e', 'b', 's', 'u'])
+        && request.resource.data.r is number && request.resource.data.a is number
+        && request.resource.data.a >= 0 && request.resource.data.a <= 100;
+      allow delete: if eu(uid);
+    }
+    // apelido público
+    match /perfis/{uid} {
+      allow read: if ok();
+      allow create, update: if eu(uid)
+        && request.resource.data.apelido is string
+        && request.resource.data.apelido.size() >= 1 && request.resource.data.apelido.size() <= 30;
+      allow delete: if eu(uid);
+    }
+    // dados de uso da pesquisa (com consentimento): só a coordenação lê
+    match /uso/{uid} {
+      allow read: if coordenacao();
+      allow write: if eu(uid);
+    }
+    // provas e questões importadas, compartilhadas entre os usuários
+    match /provas/{slug} {
+      allow read: if ok();
+      allow write: if ok();
+    }
+  }
+}

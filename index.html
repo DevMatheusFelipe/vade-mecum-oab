@@ -199,13 +199,14 @@ var s=document.createElement("script");s.async=true;s.src="//gc.zgo.at/count.js"
 <a href="#sobre"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Sobre o projeto</a>
 <a href="#projeto" id="navProj" hidden><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M10 21V4M15 21v-7M20 21V8"/></svg>Painel do projeto</a>
 <a href="#provas"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6"/></svg>Provas e importação</a>
-<a href="#turma"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M21.5 20a6.5 6.5 0 00-4-6"/></svg>Turma</a>
+<a href="#turma"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M21.5 20a6.5 6.5 0 00-4-6"/></svg>Ranking</a>
 </nav>
 <div class="foot"><b id="footDays">—</b>dias para a prova objetiva<div id="sync" style="margin-top:10px">salvando localmente</div><button id="themeBtn" class="themebtn" type="button">Tema: automático</button></div>
 </aside>
 <main id="app"><p class="mute">Carregando a plataforma…</p></main>
 </div>
 <div class="toast" id="toast"></div>
+<script src="conta.js"></script>
 <script src="material.js"></script>
 
 <script>
@@ -556,7 +557,8 @@ async function flush(){if(!db||!uid)return;if(saving){pend=true;return}saving=tr
 try{await db.doc("data/users/"+uid+"/estado").set(JSON.parse(JSON.stringify(S)));setSync("salvo na nuvem");await pushTurma()}catch(e){setSync(e&&e.code==="invalid_argument"?"salvo só neste aparelho":"falha ao salvar; tentando de novo");if(e&&e.code==="unavailable")setTimeout(flush,4000)}
 saving=false;if(pend){pend=false;flush()}}
 let lastTurma="";
-async function pushTurma(){if(!db||!uid)return;const st=globalStats();const best=S.sims.reduce((m,s)=>Math.max(m,s.n?Math.round(100*s.ok/s.n):0),0);
+window.flushAgora=async()=>{clearTimeout(saveT);await flush()};
+async function pushTurma(){if(!db||!uid)return;if(S.cfg.rankOff){if(lastTurma!=="off"){lastTurma="off";try{await db.doc("turma/"+uid).delete()}catch(e){}}return}const st=globalStats();const best=S.sims.reduce((m,s)=>Math.max(m,s.n?Math.round(100*s.ok/s.n):0),0);
 const body={r:st.n,a:st.n?Math.round(100*st.ok/st.n):0,e:Math.round(100*edGlobal()),b:best,s:streak(),u:Date.now()};
 const key=JSON.stringify({...body,u:0});if(key===lastTurma)return;lastTurma=key;try{await db.doc("turma/"+uid).set(body)}catch(e){}}
 
@@ -652,7 +654,7 @@ function rSobre(){const st=S.cfg.consent;const yr=new Date().getFullYear();const
 return`<div class="sobre-hero"><img src="ladpog-vert.png" alt="Marca da LADPOG: Liga Acadêmica de Direito Privado Orlando Gomes, projeto de extensão, Unitins Câmpus Dianópolis" width="260" height="229"><div><p class="eyebrow">Produto acadêmico de extensão</p><h1>Vade Mecum OAB</h1><p class="lead" style="margin-bottom:12px">Plataforma de estudos para a 1ª fase do Exame de Ordem, desenvolvida no projeto de extensão ${esc(PROJ.nome)}, da ${esc(PROJ.ies)}, no âmbito do ${esc(PROJ.prog)}.</p>
 <dl class="cred"><dt>Autor</dt><dd>${esc(PROJ.autor)}</dd><dt>Coautor</dt><dd>${esc(PROJ.coautor)}</dd><dt>Orientação</dt><dd>${esc(PROJ.orient)}</dd><dt>Projeto</dt><dd>LADPOG · Unitins, Câmpus Dianópolis · Pibiex/Proex</dd></dl></div></div>
 <div class="grid g2" style="margin-top:26px"><div class="card"><h3>Objetivo</h3><p>Oferecer gratuitamente, a estudantes de Direito, um ambiente de preparação para o Exame de Ordem com conteúdo conferido em fontes oficiais, rota de estudo pela incidência dos temas, revisão espaçada e acompanhamento do próprio desempenho, integrando ensino, pesquisa e extensão.</p><h3 style="margin-top:20px">Metodologia do conteúdo</h3><p class="small">Lei seca conferida no Planalto e na OAB; jurisprudência conferida no STF, STJ, TST e TSE; doutrina com autor, obra e página conferidos na Minha Biblioteca (Unitins). Ordem dos temas pelo mapeamento dos Exames 35 a 45. Data da última conferência: ${esc(MAT_META.consulta)}.</p></div>
-<div class="card"><h3>Acesso e conta</h3><p class="small">O acesso é feito com a conta Claude de cada participante, que funciona como usuário e senha: cada conta tem seu próprio progresso, salvo em área privada, que nem a coordenação consegue abrir. A plataforma não cria nem guarda senhas próprias.</p>${db?`<p class="small"><b>Você está conectado.</b> Seu progresso é salvo na sua conta.</p>`:`<p class="small"><b>Você não está conectado.</b> O progresso fica só neste navegador. Entre com sua conta Claude para salvar na nuvem.</p>`}
+<div class="card"><h3>Acesso e conta</h3>${window.CONTA&&CONTA.ativo?`<p class="small">Cada participante cria uma conta com e-mail e senha e confirma o e-mail no primeiro acesso. O progresso fica salvo na conta, em área privada, e continua de onde parou em qualquer aparelho. As senhas são guardadas pelo serviço de autenticação do Google (Firebase), nunca pela plataforma; no ranking aparecem só o apelido e os números de desempenho.</p>`:`<p class="small">O acesso é feito com a conta Claude de cada participante, que funciona como usuário e senha: cada conta tem seu próprio progresso, salvo em área privada, que nem a coordenação consegue abrir. A plataforma não cria nem guarda senhas próprias.</p>`}${db?`<p class="small"><b>Você está conectado.</b> Seu progresso é salvo na sua conta.</p>`:`<p class="small"><b>Você não está conectado.</b> O progresso fica só neste navegador.</p>`}
 <h3 style="margin-top:20px">Pesquisa e privacidade</h3><p class="small">Com o seu consentimento, o projeto registra dados de uso (datas e duração dos acessos, tempo por área, questões, acerto por disciplina, temas, revisões, flashcards e simulados) para avaliar o produto. Só a coordenação vê os dados individuais; publicações usam números agregados.</p>${/\.github\.io$/.test(location.hostname)?`<p class="small">Neste endereço público, o site conta visitas de forma anônima pelo GoatCounter, sem cookies e sem identificar quem acessa: registra só as páginas vistas, o país, o navegador e o tipo de aparelho.</p>`:""}
 ${db&&uid?`<p class="small">Situação: <b>${st==="sim"?"participando":st==="nao"?"não participando":"sem resposta"}</b></p><div class="row"><button class="btn ${st==="sim"?"":"p"} s" data-consent="sim">${st==="sim"?"Participação ativa":"Aceito participar"}</button><button class="btn s" data-consent="nao">${st==="sim"?"Retirar consentimento e apagar meus dados":"Não aceito"}</button></div>`:`<p class="small mute">A participação na pesquisa exige estar conectado.</p>`}</div></div>
 <div class="card" style="margin-top:20px"><h3>Como citar</h3><p class="small" style="font-family:var(--fh);font-size:15px">SOARES, Matheus Felipe Silva Dias; SANTOS, André. <i>Vade Mecum OAB</i>: plataforma de estudos para a 1ª fase do Exame de Ordem. Orientação: Danilo Mergulhão. Dianópolis: Universidade Estadual do Tocantins, Liga Acadêmica de Direito Privado Orlando Gomes, ${yr}. Disponível em: https://claude.ai/artifact/WGtQ34L6DgqapkoYztmFp6. Acesso em: ${esc(today)}.</p>
@@ -1089,21 +1091,38 @@ const q=clean({enunciado:g("Q"),alternativas:alts,correta:g("GAB"),disciplina:g(
 const n=await saveShared(ex.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,60)||"manual",ex,qs);out.textContent=`${n} de ${blocks.filter(b=>b.trim()).length} blocos importados.`;view.list=null}
 
 /* ---------- TURMA ---------- */
-function rTurma(){const rows=turma.slice().sort((a,b)=>(b.r*b.a)-(a.r*a.a));
-return`<p class="eyebrow">Estudando juntos</p><h1>Turma</h1><p class="lead">Compartilhe esta página com seus amigos (botão Compartilhar do Claude, com permissão de Colaborador). Cada um tem o próprio progresso, privado; aqui aparece só o resumo de cada um, para vocês se puxarem.</p>
-<div class="card">${!db?`<p class="mute">O ranking precisa de login no Claude. Sem ele, seu progresso fica salvo apenas neste navegador.</p>`:rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Estudante</th><th class="n">Questões</th><th class="n">Acerto</th><th class="n">Edital</th><th class="n">Melhor simulado</th><th class="n">Sequência</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc((profiles[r.id]&&profiles[r.id].name)||"Colega")}${r.id===uid?" (você)":""}</td><td class="n">${+r.r||0}</td><td class="n">${+r.a||0}%</td><td class="n">${+r.e||0}%</td><td class="n">${+r.b||0}%</td><td class="n">${+r.s||0} dias</td></tr>`).join("")}</tbody></table></div>`:`<p class="mute">Ninguém publicou progresso ainda. Resolva uma questão e você aparece aqui.</p>`}</div>
+function rTurma(){const FB=!!(window.CONTA&&CONTA.ativo&&CONTA.user);
+const pts=r=>Math.round((+r.r||0)*(+r.a||0)/100);
+const rows=turma.slice().sort((a,b)=>pts(b)-pts(a)||(+b.r||0)-(+a.r||0)||(+b.s||0)-(+a.s||0));
+const nm=r=>(profiles[r.id]&&profiles[r.id].name)||"Colega";
+const medal=i=>i===0?"🥇":i===1?"🥈":i===2?"🥉":String(i+1)+"º";
+const myAp=FB?((CONTA.perfis[CONTA.user.uid]&&CONTA.perfis[CONTA.user.uid].name)||CONTA.user.displayName||""):"";
+return`<p class="eyebrow">Estudando juntos</p><h1>Ranking</h1><p class="lead">${FB?"Cada pessoa estuda com a própria conta e o próprio progresso. Aqui aparecem só o apelido e os números de desempenho, atualizados em tempo real.":"Compartilhe esta página com seus amigos (botão Compartilhar do Claude, com permissão de Colaborador). Cada um tem o próprio progresso, privado; aqui aparece só o resumo de cada um, para vocês se puxarem."}</p>
+<div class="card">${db?`<p class="small mute" style="margin:0 0 10px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:middle"></span>Ao vivo · a pontuação é o número de questões acertadas</p>`:""}${!db?`<p class="mute">O ranking precisa de login. Sem ele, seu progresso fica salvo apenas neste navegador.</p>`:rows.length?`<div class="scroll"><table class="stack"><thead><tr><th class="n">#</th><th>Estudante</th><th class="n">Pontos</th><th class="n">Questões</th><th class="n">Acerto</th><th class="n">Edital</th><th class="n">Melhor simulado</th><th class="n">Sequência</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.id===uid?' style="background:var(--wineSoft);font-weight:600"':""}><td class="n">${medal(i)}</td><td>${esc(nm(r))}${r.id===uid?" (você)":""}</td><td class="n"><b>${pts(r)}</b></td><td class="n">${+r.r||0}</td><td class="n">${+r.a||0}%</td><td class="n">${+r.e||0}%</td><td class="n">${+r.b||0}%</td><td class="n">${+r.s||0} dias</td></tr>`).join("")}</tbody></table></div>`:`<p class="mute">Ninguém publicou progresso ainda. Resolva uma questão e você aparece aqui.</p>`}</div>
+${FB?`<div class="card" style="margin-top:18px"><h3>Minha conta</h3><p class="small mute">Conectado com ${esc(CONTA.user.email)}. Seu e-mail não aparece para ninguém.</p>
+<label for="apl" style="display:block;margin-top:10px">Apelido no ranking</label><div class="row"><input id="apl" maxlength="30" value="${esc(myAp)}" style="flex:1;min-width:160px"><button class="btn" id="aplS">Salvar apelido</button></div>
+<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="rkOn" ${S.cfg.rankOff?"":"checked"}> Aparecer no ranking</label>
+<div class="row" style="margin-top:14px"><button class="btn s" id="sair">Sair da conta</button></div></div>`:""}
 <div class="card" style="margin-top:18px"><h3>Backup do meu progresso</h3><p class="small mute">Copie para guardar ou levar para outro navegador; cole e restaure quando precisar.</p><div class="row"><button class="btn" id="bk">Copiar backup</button></div><textarea id="bkt" style="margin-top:10px;min-height:80px" placeholder="Cole um backup aqui para restaurar"></textarea><button class="btn" id="rs2" style="margin-top:8px">Restaurar backup</button></div>`}
 after.turma=()=>{$("#bk").onclick=async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast("Backup copiado.")}catch(e){$("#bkt").value=t;toast("Selecione o texto e copie.")}};
-$("#rs2").onclick=()=>{try{const o=JSON.parse($("#bkt").value);if(!o||!o.ans)throw 0;S={...DEF,...o};save();toast("Progresso restaurado.");route()}catch(e){toast("Backup inválido.")}}};
+$("#rs2").onclick=()=>{try{const o=JSON.parse($("#bkt").value);if(!o||!o.ans)throw 0;S={...DEF,...o};save();toast("Progresso restaurado.");route()}catch(e){toast("Backup inválido.")}};
+const ap=$("#aplS");if(ap)ap.onclick=async()=>{try{await CONTA.apelido($("#apl").value);toast("Apelido atualizado.")}catch(e){toast("Use um apelido com 2 a 30 caracteres.")}};
+const rk=$("#rkOn");if(rk)rk.onchange=()=>{S.cfg.rankOff=!rk.checked;save();pushTurma();toast(rk.checked?"Você voltou ao ranking.":"Você saiu do ranking.")};
+const sr=$("#sair");if(sr)sr.onclick=()=>CONTA.sair()};
 
 /* ========== INICIALIZAÇÃO ========== */
 try{const l=JSON.parse(localStorage.getItem("vmoab")||"null");if(l&&l.v)S={...DEF,...l,mat:l.mat||{},cfg:{...DEF.cfg,...(l.cfg||{})}}}catch(e){}
 try{shared=JSON.parse(localStorage.getItem("vmoabQ")||"[]")}catch(e){shared=[]}
 route();
 (async()=>{
-if(!window.claude||!window.claude.use){setSync("salvando neste aparelho");return}
+let d,u;
+if(window.claude&&window.claude.use){
 claude.use("sample").then(s=>{sample=s;if(["questoes","provas"].includes((location.hash||"").slice(1)))route()});
-const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);user=u;
+[d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+}else if(window.CONTA&&CONTA.ativo){setSync("conectando…");const r=await CONTA.iniciar();d=r.d;u=r.u;
+CONTA.onPerfis=m=>{profiles=m;if((location.hash||"").slice(1)==="turma")route()};profiles=CONTA.perfis;
+}else{setSync("salvando neste aparelho");return}
+user=u;
 if(!d||!u){setSync("salvando neste aparelho");return}
 uid=await u.id();if(!uid){setSync("salvando neste aparelho");return}db=d;
 const to=setTimeout(()=>setSync("nuvem lenta; salvando localmente"),10000);
