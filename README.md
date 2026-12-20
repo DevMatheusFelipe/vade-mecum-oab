@@ -1,12 +1,30 @@
+<p align="center">
+  <img src="og-image.png" alt="Vade Mecum OAB · LADPOG" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://devmatheusfelipe.github.io/vade-mecum-oab/"><img alt="Acessar a plataforma" src="https://img.shields.io/badge/acessar-plataforma-990000?style=for-the-badge"></a>
+  <img alt="Projeto de extensão" src="https://img.shields.io/badge/PIBIEX-UNITINS%20Dian%C3%B3polis-990000?style=for-the-badge">
+  <img alt="Gratuito" src="https://img.shields.io/badge/acesso-gratuito-EA2700?style=for-the-badge">
+</p>
+
 # Vade Mecum OAB
 
 Plataforma de estudos para o Exame de Ordem Unificado (OAB): lei seca, explicações didáticas, comentários, edital verticalizado, simulados, estudo reverso e controle de progresso.
 
 Produto acadêmico do projeto de extensão da **Liga Acadêmica de Direito Privado Orlando Gomes (LADPOG)**, vinculado ao PIBIEX da UNITINS, câmpus Dianópolis.
 
-- **Autor:** Matheus Felipe Silva Dias Soares
-- **Coautor:** André
-- **Orientação:** Prof. Dr. Danilo Mergulhão
+| | |
+|---|---|
+| **Autor** | Matheus Felipe Silva Dias Soares |
+| **Coautor** | André |
+| **Orientação** | Prof. Dr. Danilo Mergulhão |
+
+## Como usar
+
+Acesse **https://devmatheusfelipe.github.io/vade-mecum-oab/** ou abra o `index.html` em um navegador. Não há etapa de build. No celular, a página pode ser adicionada à tela inicial como um aplicativo.
+
+A versão online também está em https://claude.ai/artifact/WGtQ34L6DgqapkoYztmFp6. Recursos como a sincronização entre aparelhos e o download de planilhas dependem do ambiente dessa versão.
 
 ## Estrutura
 
@@ -15,13 +33,17 @@ Produto acadêmico do projeto de extensão da **Liga Acadêmica de Direito Priva
 | `index.html` | Aplicação completa (interface, simulados, progresso) |
 | `material.js` | Material de estudo: lei seca e comentários |
 | `ladpog-*.png` | Logotipos da LADPOG |
-
-## Como usar
-
-Acesse **https://devmatheusfelipe.github.io/vade-mecum-oab/** ou abra o `index.html` em um navegador. Não há etapa de build.
-
-A versão online fica em https://claude.ai/artifact/WGtQ34L6DgqapkoYztmFp6. Alguns recursos, como os que guardam dados entre visitas, dependem do ambiente dessa versão e podem não funcionar quando o arquivo é aberto localmente ou em outra hospedagem.
+| `og-image.png`, `favicon.png`, `apple-touch-icon.png`, `icon-512.png` | Imagem de compartilhamento e ícones |
+| `manifest.webmanifest` | Instalação como aplicativo no celular |
+| `404.html` | Página de erro com a identidade da LADPOG |
 
 ## Privacidade e estatísticas
 
 O progresso de cada estudante fica salvo só no navegador dele. No endereço público do GitHub Pages, o site conta visitas de forma anônima com o [GoatCounter](https://www.goatcounter.com), sem cookies e sem identificar quem acessa: são registradas apenas as páginas vistas, o país, o navegador e o tipo de aparelho.
+
+---
+
+<p align="center">
+  <img src="ladpog-vert.png" alt="LADPOG" width="160"><br>
+  <sub>Liga Acadêmica de Direito Privado Orlando Gomes · Projeto de extensão · UNITINS, câmpus Dianópolis</sub>
+</p>
