@@ -51,9 +51,7 @@ const css = `
 #acc .err{color:#b42318;font-size:13px;min-height:18px;margin-top:10px}
 #acc .ok{color:#1f7a4c;font-size:13px;min-height:18px;margin-top:10px}
 #acc .note{font-size:12px;color:#61636b;margin-top:14px;line-height:1.45}
-#acc .hint{font-size:12px;color:#61636b;margin-top:4px}
-.conta-foot{margin-top:10px;font-size:12px;line-height:1.4}
-.conta-foot button{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font:inherit}`;
+#acc .hint{font-size:12px;color:#61636b;margin-top:4px}`;
 const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
 let box = null;
@@ -166,7 +164,7 @@ async function pronto(u){
   } catch(_){}
   F.onSnapshot(F.collection(fs, "perfis"), s => {
     const m = {}; s.docs.forEach(d => { const v = d.data(); m[d.id] = { name: v.apelido || "Estudante" }; });
-    CONTA.perfis = m; if (CONTA.onPerfis) CONTA.onPerfis(m);
+    CONTA.perfis = m; if (CONTA.onPerfis) CONTA.onPerfis(m); if (CONTA.user) rodape();
   }, () => {});
   rodape();
   fechar();
@@ -181,12 +179,10 @@ async function pronto(u){
 }
 
 function rodape(){
-  const s = document.getElementById("sync"); if (!s) return;
-  let el = document.getElementById("contaFoot");
-  if (!el){ el = document.createElement("div"); el.id = "contaFoot"; el.className = "conta-foot"; s.after(el); }
   const nm = (CONTA.perfis[CONTA.user.uid] && CONTA.perfis[CONTA.user.uid].name) || CONTA.user.displayName || "Estudante";
-  el.innerHTML = `Conectado como <b>${e(nm)}</b><br><button type="button" id="contaSair">Sair</button>`;
-  el.querySelector("#contaSair").onclick = CONTA.sair;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set("pcName", nm); set("pcMName", nm); set("pcSub", CONTA.user.email || "");
+  const sr = document.getElementById("pcSair"); if (sr) sr.hidden = false;
 }
 
 CONTA.apelido = async ap => {
